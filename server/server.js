@@ -1,14 +1,20 @@
-const express = require("express");
+import express from "express";
+import cors from "cors";
+import "dotenv/config";
+import cookieParser from "cookie-parser";
+import connectDB from "./config/mongodb.js";
+import authRouter from "./routes/authRoutes.js";
+
 const app = express();
+const port = process.env.PORT || 4000;
+connectDB();
 
 app.use(express.json());
+app.use(cookieParser());
+app.use(cors({ credentials: true }));
 
-app.get("/", (req, res) => {
-  res.json({ message: "Server is running 🚀" });
-});
+app.listen(port, () => console.log(`Server stated on PORT:${port}`));
 
-const PORT = 5000;
-
-app.listen(PORT, () => {
-  console.log(`Server running on port ${PORT}`);
-});
+//API Endpoint
+app.get("/", (req, res) => res.send("API Working"));
+app.use("/api/auth", authRouter);
